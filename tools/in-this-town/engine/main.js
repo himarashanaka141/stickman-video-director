@@ -6,6 +6,7 @@ import * as geo from "./geo.js";
 import * as world from "./world.js";
 import { makeFx } from "./fx.js";
 import { makeMG, ease } from "./mg.js";
+import { makeWater } from "./water.js";
 import { makeChar, PEOPLE, beginPeople, REST } from "./character.js";
 import { MOOD, mixMood } from "./face.js";
 const { V, cl, mix, noise1, createStage, applyMood } = core;
@@ -28,6 +29,7 @@ async function start() {
     set(n, g) { sets[n] = g; g.visible = false; stage.scene.add(g); return g; },
     prop(o) { o.visible = false; stage.scene.add(o); props.push(o); return o; }, // hidden every frame until show()
     show(o, x, y, z, ry = 0, s = 1) { o.visible = true; if (x !== undefined) { if (x.isVector3) o.position.copy(x); else o.position.set(x, y, z); o.rotation.set(0, ry, 0); o.scale.setScalar(s); } return o; },
+    makeWater: () => makeWater(kit), // a living river
     // opt.cam: [[0..1 of the shot, position, target, fov, ease, roll], ...]
     shot(n, a, b, opt, fn) { if (!(b > a)) throw new Error(`shot ${n}: end before start`); if (!opt.cam) throw new Error(`shot ${n}: no camera`); shots.push({ n, a, b, fn, ...opt }); },
   };

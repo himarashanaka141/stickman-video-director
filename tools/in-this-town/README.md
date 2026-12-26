@@ -63,6 +63,9 @@ dad.at(x, y, z, yaw).face("worry", { to: "happy", k: 0.5, look: [0.4, 0], talk: 
 - `L` and `R` are wrist positions in the character's own space (metres): +x is their left, +z is in front. `dad.local(worldPoint)` turns a world point into one.
 - `dad.wp("L")` is where the left hand is in the world. Use it in a shot's `late` function, which runs after everyone is posed.
 
+### Living water
+`const W = k.makeWater()` gives a river with a face. In a shot call `W.begin()` first and `W.end()` last. In between: `W.body(t, points, radii)`, `W.head(t, pos, yaw, pitch, { size, smile, angry, lid, squint, look })`, `W.arm(t, points, radii)`, `W.coil(t, from, around, radius)`, `W.splash(t, start, pos)`, `W.sheet(t, x, z, r)` for wet ground.
+
 ### Shots
 
 ```js

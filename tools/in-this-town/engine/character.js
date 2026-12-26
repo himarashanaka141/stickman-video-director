@@ -28,7 +28,7 @@ function hairGeo({ style = "spiky", color = "#241528" }) {
   const back = (len, n = 6, w = 0.14, out = 0.0) => { for (let i = 0; i < n; i++) { const x = mix(-0.27, 0.27, i / (n - 1)); L([[x * 0.8, 0.31, -0.02], [x, 0.29, -0.2], [x * 1.02, 0.16, -0.295], [x * 1.04, 0.0 - len * 0.25, -0.31], [x * 1.02, -len - 0.03 * hsh(i * 1.7), -0.285 - out]], w, 0.075); } };
   const crown = (n, up, len = 0.17, lean = 0, w = 0.13) => { for (let r = 0; r < 3; r++) for (let i = 0; i < n; i++) { const x = mix(-0.25, 0.25, i / (n - 1)) + (r % 2) * 0.03, z = 0.13 - r * 0.15, k = hsh(i * 5 + r * 11); L([[x * 0.8, 0.235, z], [x, 0.29 + up * 0.35, z - 0.01], [x * 1.16 + lean * 0.4, 0.29 + up * (0.62 + 0.28 * k), z - 0.03], [x * 1.4 + lean, 0.27 + up * (0.85 + 0.45 * k), z - 0.05 - len * 0.2]], w, 0.085, { round: 0.75 }); } };
   const part = (sx = -0.12, y1 = 0.1) => { for (let i = 0; i < 7; i++) { const u = i / 6, x0 = sx, x1 = u < 0.28 ? mix(-0.315, -0.2, u / 0.28) : mix(-0.1, 0.32, (u - 0.28) / 0.72), y = y1 + 0.05 * Math.abs(x1) * -1.4 + 0.02 * hsh(i); L([[x0 + (x1 - x0) * 0.1, 0.3, 0.02], [x0 + (x1 - x0) * 0.42, 0.315, 0.2], [x0 + (x1 - x0) * 0.85, 0.225, 0.3], [x1, y, 0.285]], 0.13, 0.06); } };
-  if (style !== "bald") { cap(0.648, 0.17, 0.545, 0, 0.21, -0.012); cap(0.648, 0.42, 0.24, 0, 0.07, -0.172); }
+  if (style !== "bald") { cap(0.648, 0.17, 0.545, 0, 0.21, -0.012); cap(0.652, 0.47, 0.3, 0, 0.045, -0.145); }
   if (style === "spiky") { fringe(8, 0.075, 0.03); sides(0.06, 4); back(0.16, 7); crown(6, 0.15, 0.17, 0.02); }
   else if (style === "messy") { fringe(7, 0.06, -0.05, 0.14, 0.07, 0.045); sides(0.1, 4, 0.045); back(0.18, 6, 0.15, 0.03); crown(5, 0.11, 0.2, -0.05, 0.16); }
   else if (style === "short") { fringe(8, 0.125, 0.015, 0.11, 0.03, 0.012); sides(0.01, 5, 0); back(0.1, 7, 0.12); crown(6, 0.06, 0.1, 0, 0.13); }
@@ -44,7 +44,9 @@ function hairGeo({ style = "spiky", color = "#241528" }) {
   else if (style === "bald") sides(0.02, 4, 0.01, 0.1), back(0.12, 6, 0.12);
   return merge(G);
 }
-const beardGeo = (color, len = 0.24) => { const G = []; for (let i = 0; i < 9; i++) { const x = mix(-0.27, 0.27, i / 8), e = 1 - Math.abs(x) / 0.34; G.push(lock([V(x * 1.02, -0.07 - 0.06 * e, 0.262 - 0.02 * Math.abs(x)), V(x * 1.0, -0.19, 0.3), V(x * 0.74, -0.2 - len * (0.35 + 0.65 * e), 0.275)], 0.105, 0.08, Z, color, { root: 0.85, tip: 1.15 })); } for (const s of [-1, 1]) G.push(lock([V(s * 0.31, 0.06, 0.16), V(s * 0.325, -0.1, 0.18), V(s * 0.27, -0.26, 0.22)], 0.12, 0.07, Z, color, { root: 0.8, tip: 1.05 })); return merge(G); };
+const beardGeo = (color, len = 0.24, low = 0) => { const G = [], side = (z) => { for (const s of [-1, 1]) G.push(lock([V(s * 0.31, 0.06, 0.16), V(s * 0.325, -0.1, 0.18), V(s * 0.27, -0.26, 0.22 + z)], 0.12, 0.07, Z, color, { root: 0.8, tip: 1.05 })); };
+  if (low) { for (const row of [1, 0]) for (let i = 0; i < 10 - row; i++) { const x = mix(-0.275, 0.275, (i + row * 0.5) / 9), e = 1 - Math.abs(x) / 0.36; G.push(lock([V(x, -0.185 - 0.05 * row - 0.015 * e, 0.272 - 0.02 * row), V(x * 1.02, -0.25 - 0.04 * row, 0.305 - 0.02 * row), V(x * 0.97, -0.3 - 0.05 * row - len * (0.25 + 0.75 * e), 0.283 - 0.02 * row)], 0.115, 0.07, Z, color, { root: 0.85, tip: 1.12 })); } side(0); return merge(G); } // short full beard: the mouth stays free
+  for (let i = 0; i < 9; i++) { const x = mix(-0.27, 0.27, i / 8), e = 1 - Math.abs(x) / 0.34; G.push(lock([V(x * 1.02, -0.07 - 0.06 * e, 0.262 - 0.02 * Math.abs(x)), V(x * 1.0, -0.19, 0.3), V(x * 0.74, -0.2 - len * (0.35 + 0.65 * e), 0.275)], 0.105, 0.08, Z, color, { root: 0.85, tip: 1.15 })); } side(0); return merge(G); };
 const stacheGeo = (color, big = 1) => merge([-1, 1].flatMap((s) => [lock([V(-s * 0.022, -0.09, 0.274), V(s * 0.055 * big, -0.092, 0.29), V(s * 0.11 * big, -0.12, 0.28), V(s * 0.155 * big, -0.095, 0.268)], 0.06, 0.05, Z, color, { root: 0.85, tip: 1.2 })]));
 
 // ---------- small picture on clothes
@@ -85,7 +87,7 @@ export function makeChar(o = {}) {
   const face = new Face({ iris: o.eyes || "#4fb58c", brow: o.brow || (o.hair && o.hair.color) || "#2b1a24", girl: o.girl, old: o.old, freckles: o.freckles, eye: o.eye || 1 }); FG = FG || faceGeo();
   const fm = new THREE.Mesh(FG, new THREE.MeshStandardMaterial({ map: face.tex, transparent: true, roughness: 0.5, depthWrite: false })); fm.receiveShadow = true; fm.renderOrder = 2; fm.material.userData.env = 0.5; H.add(fm);
   const gloss = vcol({ roughness: 0.46, metalness: 0, env: 0.5 }); let hair = null; if (o.hair !== null) { hair = mesh(hairGeo(o.hair || {}), gloss); H.add(hair); }
-  if (o.beard) H.add(mesh(beardGeo(o.beard.color || o.beard, o.beard.len), gloss)); if (o.moustache) H.add(mesh(stacheGeo(typeof o.moustache === "string" ? o.moustache : (o.hair && o.hair.color) || "#2b1a24", 1), gloss));
+  if (o.beard) H.add(mesh(beardGeo(o.beard.color || o.beard, o.beard.len, o.beard.low), gloss)); if (o.beard && o.beard.low) H.add(mesh(RB(0.615, 0.12, 0.53, 0.06, 4), plastic(new THREE.Color(o.beard.color).multiplyScalar(0.55), { roughness: 0.5 }), 0, -0.268, 0.004)); if (o.moustache) H.add(mesh(stacheGeo(typeof o.moustache === "string" ? o.moustache : (o.hair && o.hair.color) || "#2b1a24", 1), gloss));
   if (o.glasses) { const gm = plastic(o.glasses === true ? "#3a2a2a" : o.glasses, { roughness: 0.25 }), ring = (s) => tr(new THREE.TorusGeometry(0.083, 0.0095, 8, 28), s * 0.128, 0, 0.283); H.add(mesh(merge([ring(1), ring(-1), tr(RB(0.05, 0.014, 0.014, 0.006), 0, 0.01, 0.287), ...[-1, 1].map((s) => tr(RB(0.014, 0.014, 0.28, 0.006), s * 0.315, 0.01, 0.14)), ...[-1, 1].map((s) => tr(RB(0.11, 0.014, 0.014, 0.006), s * 0.262, 0.01, 0.279))]), gm)); }
   if (o.crown) { const n = 5, G = [taper(tr(new THREE.CylinderGeometry(0.2, 0.2, 0.09, 30, 1, true)), 0.94)]; for (let i = 0; i < n * 2; i++) { const a = (i / (n * 2)) * 2 * PI; G.push(tr(new THREE.ConeGeometry(0.066, 0.13, 4), Math.sin(a) * 0.196, 0.1, Math.cos(a) * 0.196, 0, a + PI / 4)); } const cm = metal(o.crown === true ? "#ffc93a" : o.crown); cm.side = THREE.DoubleSide; P.crown = mesh(merge(G), cm, 0, 0.385, -0.02); H.add(P.crown); }
   if (o.beanie) { const b = group(mesh(RB(0.68, 0.25, 0.59, 0.12, 5), cloth(o.beanie), 0, 0.27, -0.01), mesh(RB(0.7, 0.085, 0.61, 0.04, 4), cloth(o.beanie2 || o.beanie), 0, 0.165, -0.01), mesh(new THREE.IcosahedronGeometry(0.075, 2), cloth(o.pom || "#fff"), 0, 0.44, -0.01)); H.add(b); }
@@ -110,6 +112,7 @@ export function makeChar(o = {}) {
   };
   const G = { L: leg(1), R: leg(-1) };
 
+  P.feet = [G.L.ft, G.R.ft];
   const S0 = { L: REST.L.clone(), R: REST.R.clone(), Lel: null, Rel: null, head: [0, 0, 0], lean: [0, 0, 0], bob: 0, walk: null, sit: 0, legs: null, wind: 0, free: false, look: [0, 0], face: "neutral", faceB: null, faceK: 0, talk: 0, blink: true, Lh: 0, Rh: 0 };
   P.reset = () => { P.s = { ...S0, L: REST.L.clone(), R: REST.R.clone() }; return P; }; P.reset();
   P.at = (x, y, z, yaw = 0) => { g.visible = true; g.position.set(x, y, z); g.rotation.set(0, yaw, 0); return P; };
