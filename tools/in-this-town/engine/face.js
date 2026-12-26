@@ -38,7 +38,7 @@ export class Face {
   drawToy(g, m, cx, lx, ly) { // simple toy face: round eyes, thick brows, one bold mouth
     const ey = H * 0.42, R = 0.062 * U * this.eye, ink = "#1b1420";
     for (const s of [-1, 1]) { const x = cx + s * 0.135 * U, bx = x + s * 0.052 * U, by = ey + 0.108 * U; g.fillStyle = `rgba(255,120,110,${0.4 * m.bl})`; g.beginPath(); g.ellipse(bx, by, 0.036 * U, 0.02 * U, 0, 0, 7); g.fill();
-      g.save(); g.translate(x, ey); g.save(); g.translate(0, -R * 1.62 - m.br * 22); g.rotate(m.an * 0.42 * s); g.strokeStyle = this.brow; g.lineWidth = 19; g.beginPath(); g.moveTo(-R * 0.8, 3); g.quadraticCurveTo(0, -9, R * 0.8, 3); g.stroke(); g.restore();
+      g.save(); g.translate(x, ey); g.save(); g.translate(0, -R * 1.62 - m.br * 22); g.rotate(-m.an * 0.42 * s); g.strokeStyle = this.brow; g.lineWidth = 19; g.beginPath(); g.moveTo(-R * 0.8, 3); g.quadraticCurveTo(0, -9, R * 0.8, 3); g.stroke(); g.restore();
       if (Math.abs(m.arc) > 0.55) { g.strokeStyle = ink; g.lineWidth = 17; g.beginPath(); g.moveTo(-R * 0.85, m.arc > 0 ? 14 : -6); g.quadraticCurveTo(0, m.arc > 0 ? -R * 1.1 : R * 0.8, R * 0.85, m.arc > 0 ? 14 : -6); g.stroke(); }
       else { const o = cl(m.lid * (1 - Math.abs(m.arc) * 0.9), 0.07, 1.2); g.beginPath(); g.ellipse(0, 0, R, R * 1.12 * o, 0, 0, 7); g.fillStyle = "#fff"; g.fill(); g.save(); g.clip(); const px = cl(lx, -1, 1) * R * 0.4, py = -cl(ly, -1, 1) * R * 0.4; g.fillStyle = this.iris; g.beginPath(); g.arc(px, py, R * 0.7, 0, 7); g.fill(); g.fillStyle = ink; g.beginPath(); g.arc(px, py, R * 0.5 * m.pu, 0, 7); g.fill(); g.fillStyle = "#fff"; g.beginPath(); g.arc(px - R * 0.24, py - R * 0.28, R * 0.2, 0, 7); g.fill(); g.restore(); g.strokeStyle = ink; g.lineWidth = 10; g.beginPath(); g.ellipse(0, 0, R, R * 1.12 * o, 0, 0, 7); g.stroke(); if (this.girl) { g.lineWidth = 9; for (const k of [0.25, 0.6]) { g.beginPath(); g.moveTo(s * Math.cos(k) * R, -Math.sin(k) * R * o * 1.1); g.lineTo(s * Math.cos(k) * R * 1.4, -Math.sin(k) * R * o * 1.1 - 14); g.stroke(); } } }
       this.tears(g, R * 0.7, R, s, { ...m, te: m.te }); g.restore(); }
@@ -48,7 +48,7 @@ export class Face {
   }
   oneEye(g, x, y, s, m, lx, ly) {
     const w = 0.057 * U * this.eye, h = 0.066 * U * this.eye; g.save(); g.translate(x, y);
-    const by = -h * 1.5 - m.br * 20, a = m.an * 0.34 * s; // brow
+    const by = -h * 1.5 - m.br * 20, a = -m.an * 0.34 * s; // brow: + angry (inner end down), - sad (inner end up)
     g.save(); g.translate(s * 3, by); g.rotate(a); g.fillStyle = this.brow; g.beginPath(); g.moveTo(-w * 0.95 * s, 5); g.quadraticCurveTo(0, -17, w * 1.0 * s, 1); g.quadraticCurveTo(0, -3, -w * 0.95 * s, 5 + 9); g.fill(); g.restore();
     if (Math.abs(m.arc) > 0.55) { g.strokeStyle = this.lash; g.lineWidth = 13; g.beginPath(); if (m.arc > 0) { g.moveTo(-w * 0.95, 12); g.quadraticCurveTo(0, -h * 0.95, w * 0.95, 12); } else { g.moveTo(-w * 0.95, 0); g.quadraticCurveTo(0, h * 0.62, w * 0.95, 0); } g.stroke(); if (this.girl) { g.lineWidth = 7; for (const k of [0.8, 1.0]) { g.beginPath(); g.moveTo(s * w * k * 0.95, m.arc > 0 ? 6 : 4); g.lineTo(s * (w * k + 13), (m.arc > 0 ? 6 : 4) - 9 + (1 - k) * -20); g.stroke(); } } this.tears(g, w, h, s, m); g.restore(); return; }
     const o = cl(m.lid * (1 - Math.abs(m.arc) * 0.9), 0.04, 1.25), up = -h * (2 * Math.min(o, 1.12) - 1) - 0, ti = m.an * 8 * s;
