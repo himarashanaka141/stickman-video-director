@@ -1,0 +1,9 @@
+node_modules/
+work/
+out/
+# voice recordings, music and videos stay out of git
+*.mp3
+*.m4a
+*.wav
+*.mp4
+stories/*/frames/
