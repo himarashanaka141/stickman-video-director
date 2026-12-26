@@ -7,3 +7,6 @@ out/
 *.wav
 *.mp4
 stories/*/frames/
+# new stories stay private until their video is out (the repo is public)
+stories/*
+!stories/demo/
