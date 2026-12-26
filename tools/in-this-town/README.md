@@ -29,7 +29,7 @@ python3 render/check.py my-story          # 7. size, length, unplanned jumps, bl
 `video.mjs` keeps finished frames, so a stopped render carries on. After changing one shot, redraw only its frames with `--from 600 --to 780`.
 
 The ElevenLabs key is never stored in this folder. In a Claude cloud session it is saved as a network secret for `api.elevenlabs.io`; anywhere else, set `ELEVENLABS_API_KEY`.
-`python3 audio/voice.py --credits` shows what is left. `voice.json` in a story folder can change the voice, model or settings.
+`python3 audio/voice.py --credits` shows what is left. `voice.json` in a story folder can change the voice, model or settings. `speed` (1.1 is 10% faster) and `pitch` (in semitones) go there too; after changing them run `python3 audio/voice.py my-story --retune`, which uses no credits and keeps the captions in sync.
 
 Put a licensed track at `stories/my-story/music.mp3` (or `music.mp3` in this folder for every story) and it is looped to length. Without one, a simple original tune is made.
 Voices, music and videos are ignored by git.
