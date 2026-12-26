@@ -90,7 +90,7 @@ shot("hook", 0, 2.2, { set: "town", mood: "day", focus: me, pull: 1.2,
 
 ### Toy style (fast "In this town" videos)
 
-- `makeChar({ toy: true, ... })` gives a chunky toy body with a simple face. `k.suburb()` is a real street, `k.frontYard({ wall, door })` a house and garden facing the camera.
+- `makeChar({ toy: true, ... })` gives a chunky toy body with a simple face. `k.suburb()` is a real street, `k.frontYard({ wall, door })` a house and garden facing the camera. Add `live: true` for windows that light up, doors that open and snow: `g.power(0..1)`, `g.house.open(0..1)`, `g.snowy(true)`.
 - The first line is impossible, but said as if it were normal. The first frame already shows it.
 - A new shot about every second, never longer than two. Each shot shows the word being said.
 - The ending hides in the first line, so people watch again.
