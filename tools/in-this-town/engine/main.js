@@ -4,6 +4,7 @@ import { gsap } from "gsap";
 import * as core from "./core.js";
 import * as geo from "./geo.js";
 import * as world from "./world.js";
+import * as suburbs from "./suburb.js";
 import { makeFx } from "./fx.js";
 import { makeMG, ease } from "./mg.js";
 import { makeWater } from "./water.js";
@@ -23,7 +24,7 @@ async function start() {
 
   // everything a story file receives
   const kit = {
-    THREE, gsap, ease, ...core, ...geo, ...world, stage, scene: stage.scene, camera: stage.camera, look: stage.fx, fx, mg, REST,
+    THREE, gsap, ease, ...core, ...geo, ...world, ...suburbs, stage, scene: stage.scene, camera: stage.camera, look: stage.fx, fx, mg, REST,
     makeChar: (o) => { const p = makeChar(o); stage.scene.add(p.g); return p; }, MOOD, mixMood,
     E: (e, t, a, d) => ease(e)(cl((t - a) / d)), // eased 0..1 from second a, lasting d
     set(n, g) { sets[n] = g; g.visible = false; stage.scene.add(g); return g; },

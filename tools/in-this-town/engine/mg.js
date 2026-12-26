@@ -54,7 +54,8 @@ export function makeMG(g) {
   M.ring = (t, t0, x, y, color = "#fff", R = 700, d = 0.55) => { const u = (t - t0) / d; if (u < 0 || u > 1) return; g.save(); g.globalAlpha = 1 - u; g.strokeStyle = color; g.lineWidth = 46 * (1 - u) + 3; g.beginPath(); g.arc(x, y, R * out(u), 0, 7); g.stroke(); g.restore(); };
   M.speed = (t, a, b, color = "rgba(255,255,255,.55)") => { if (t < a || t > b) return; g.save(); g.translate(540, 900); g.fillStyle = color; const s = Math.floor(t * 24); for (let i = 0; i < 46; i++) { const an = hsh(i + s * 3) * 2 * PI, r = 640 + 260 * hsh(i * 3 + s), w = 0.008 + 0.016 * hsh(i * 7 + s); g.beginPath(); g.moveTo(Math.cos(an) * r, Math.sin(an) * r); g.lineTo(Math.cos(an - w) * 1500, Math.sin(an - w) * 1500); g.lineTo(Math.cos(an + w) * 1500, Math.sin(an + w) * 1500); g.fill(); } g.restore(); };
   // spoken captions: [{a, b, s, k}], k marks a key word (lime and larger)
-  M.captions = (t, caps, y = 1430) => { const c = caps.find((q) => t >= q.a && t < q.b); if (!c) return; const k = mix(0.72, 1, back(cl((t - c.a) / 0.16))); M.at(540, y, k, () => M.text(c.s.toUpperCase(), 0, 0, c.k ? 104 : 90, { fill: c.k ? LIME : "#fff", max: 960 }), c.k ? -0.025 : 0); };
+  M.captions = (t, caps, y = 1430) => { const c = caps.find((q) => t >= q.a && t < q.b); if (!c) return; const k = mix(0.72, 1, back(cl((t - c.a) / 0.16))); if (c.one) { M.at(540, 1400, k, () => M.text(c.s, 0, 0, c.k ? 96 : 84, { fill: c.k ? "#ffd23a" : "#fff", max: 900 })); return; } // one word at a time
+     M.at(540, y, k, () => M.text(c.s.toUpperCase(), 0, 0, c.k ? 104 : 90, { fill: c.k ? LIME : "#fff", max: 960 }), c.k ? -0.025 : 0); };
   M.endCard = (t, t0, { title = "THE NEXT TOWN", sub = "is coming soon", y = 430 } = {}) => {
     const tap = t0 + 1.9, on = t > tap, press = Math.sin(cl((t - tap) / 0.24) * PI);
     M.at(540, y, t < t0 ? 0 : back(cl((t - t0) / 0.45)), () => {

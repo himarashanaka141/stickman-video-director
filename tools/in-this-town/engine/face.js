@@ -16,14 +16,15 @@ export const mixMood = (a, b, k) => { a = mood(a); b = mood(b); const o = {}; fo
 
 const W = 768, H = 603, U = W / 0.56; // canvas pixels per metre of face
 export class Face {
-  constructor({ iris = "#4fb58c", brow = "#2b1a24", lash = "#1d1220", girl = false, old = false, freckles = false, eye = 1 }) {
-    Object.assign(this, { iris, brow, lash, girl, old, freckles, eye, key: "" });
+  constructor({ iris = "#4fb58c", brow = "#2b1a24", lash = "#1d1220", girl = false, old = false, freckles = false, eye = 1, toy = false }) {
+    Object.assign(this, { iris, brow, lash, girl, old, freckles, eye, toy, key: "" });
     this.c = document.createElement("canvas"); this.c.width = W; this.c.height = H; this.g = this.c.getContext("2d");
     this.tex = new THREE.CanvasTexture(this.c); this.tex.colorSpace = THREE.SRGBColorSpace; this.tex.anisotropy = 8; this.draw(mood("neutral"), 0, 0);
   }
   draw(m, lx, ly) {
     const q = (x) => Math.round(x * 40), key = [...Object.keys(B).map((k) => q(m[k])), q(lx * 1.5), q(ly * 1.5)].join(); if (key === this.key) return; this.key = key;
     const g = this.g; g.clearRect(0, 0, W, H); g.lineCap = g.lineJoin = "round"; const cx = W / 2, ey = H * 0.5, ex = 0.128 * U;
+    if (this.toy) { this.drawToy(g, m, cx, lx, ly); this.tex.needsUpdate = true; return; }
     // blush: soft patch plus three little strokes
     for (const s of [-1, 1]) { const x = cx + s * 0.188 * U, y = ey + 0.09 * U, r = 0.052 * U, gr = g.createRadialGradient(x, y, 2, x, y, r); gr.addColorStop(0, `rgba(255,90,90,${0.42 * m.bl})`); gr.addColorStop(1, "rgba(255,90,90,0)"); g.fillStyle = gr; g.fillRect(x - r, y - r, 2 * r, 2 * r); g.strokeStyle = `rgba(214,70,66,${0.6 * m.bl})`; g.lineWidth = 4; for (let i = -1; i < 2; i++) { g.beginPath(); g.moveTo(x + i * 15 + 5, y - 9); g.lineTo(x + i * 15 - 5, y + 9); g.stroke(); } }
     if (this.freckles) { g.fillStyle = "rgba(150,80,50,.5)"; for (const s of [-1, 1]) for (const [a, b] of [[0.06, 0.066], [0.082, 0.08], [0.1, 0.064]]) { g.beginPath(); g.arc(cx + s * a * U, ey + b * U, 4, 0, 7); g.fill(); } }
@@ -33,6 +34,17 @@ export class Face {
     this.mouth(g, cx, ey + 0.128 * U, m);
     if (this.old) { g.strokeStyle = "rgba(120,60,40,.35)"; g.lineWidth = 4; for (const s of [-1, 1]) { for (let i = 0; i < 2; i++) { g.beginPath(); g.arc(cx + s * 0.216 * U, ey - 6 + i * 20, 18, s > 0 ? -0.5 : PI - 0.5, s > 0 ? 0.5 : PI + 0.5); g.stroke(); } g.beginPath(); g.arc(cx + s * 0.128 * U, ey + 0.075 * U, 0.05 * U, 0.6, PI - 0.6); g.stroke(); } }
     this.tex.needsUpdate = true;
+  }
+  drawToy(g, m, cx, lx, ly) { // simple toy face: round eyes, thick brows, one bold mouth
+    const ey = H * 0.42, R = 0.062 * U * this.eye, ink = "#1b1420";
+    for (const s of [-1, 1]) { const x = cx + s * 0.135 * U, bx = x + s * 0.052 * U, by = ey + 0.108 * U; g.fillStyle = `rgba(255,120,110,${0.4 * m.bl})`; g.beginPath(); g.ellipse(bx, by, 0.036 * U, 0.02 * U, 0, 0, 7); g.fill();
+      g.save(); g.translate(x, ey); g.save(); g.translate(0, -R * 1.62 - m.br * 22); g.rotate(m.an * 0.42 * s); g.strokeStyle = this.brow; g.lineWidth = 19; g.beginPath(); g.moveTo(-R * 0.8, 3); g.quadraticCurveTo(0, -9, R * 0.8, 3); g.stroke(); g.restore();
+      if (Math.abs(m.arc) > 0.55) { g.strokeStyle = ink; g.lineWidth = 17; g.beginPath(); g.moveTo(-R * 0.85, m.arc > 0 ? 14 : -6); g.quadraticCurveTo(0, m.arc > 0 ? -R * 1.1 : R * 0.8, R * 0.85, m.arc > 0 ? 14 : -6); g.stroke(); }
+      else { const o = cl(m.lid * (1 - Math.abs(m.arc) * 0.9), 0.07, 1.2); g.beginPath(); g.ellipse(0, 0, R, R * 1.12 * o, 0, 0, 7); g.fillStyle = "#fff"; g.fill(); g.save(); g.clip(); const px = cl(lx, -1, 1) * R * 0.4, py = -cl(ly, -1, 1) * R * 0.4; g.fillStyle = this.iris; g.beginPath(); g.arc(px, py, R * 0.7, 0, 7); g.fill(); g.fillStyle = ink; g.beginPath(); g.arc(px, py, R * 0.5 * m.pu, 0, 7); g.fill(); g.fillStyle = "#fff"; g.beginPath(); g.arc(px - R * 0.24, py - R * 0.28, R * 0.2, 0, 7); g.fill(); g.restore(); g.strokeStyle = ink; g.lineWidth = 10; g.beginPath(); g.ellipse(0, 0, R, R * 1.12 * o, 0, 0, 7); g.stroke(); if (this.girl) { g.lineWidth = 9; for (const k of [0.25, 0.6]) { g.beginPath(); g.moveTo(s * Math.cos(k) * R, -Math.sin(k) * R * o * 1.1); g.lineTo(s * Math.cos(k) * R * 1.4, -Math.sin(k) * R * o * 1.1 - 14); g.stroke(); } } }
+      this.tears(g, R * 0.7, R, s, { ...m, te: m.te }); g.restore(); }
+    const w = 0.088 * U * m.mw, c = m.mc * 0.04 * U, o = m.mo * 0.12 * U; g.save(); g.translate(cx, ey + 0.165 * U); g.strokeStyle = ink; g.lineWidth = 13;
+    if (m.mo < 0.07) { g.beginPath(); g.moveTo(-w, -c * 0.7); g.quadraticCurveTo(0, c * 1.4, w, -c * 0.7); g.stroke(); g.restore(); return; }
+    const y0 = -c * 0.6, M = new Path2D(); if (m.mc >= 0) { M.moveTo(-w, y0); M.quadraticCurveTo(0, y0 + c * 0.7, w, y0); M.bezierCurveTo(w * 0.95, o + c, -w * 0.95, o + c, -w, y0); } else M.ellipse(0, o * 0.25, w * 0.72, o * 0.62 + 8, 0, 0, 7); M.closePath(); g.fillStyle = "#6e1526"; g.fill(M); g.save(); g.clip(M); g.fillStyle = "#ff7a80"; g.beginPath(); g.ellipse(0, o * 0.92, w * 0.6, o * 0.42, 0, 0, 7); g.fill(); if (m.mc >= 0) { g.fillStyle = "#fff"; g.fillRect(-w, y0 - 20, 2 * w, 20 + 0.02 * U + c * 0.35); } g.restore(); g.stroke(M); g.restore();
   }
   oneEye(g, x, y, s, m, lx, ly) {
     const w = 0.057 * U * this.eye, h = 0.066 * U * this.eye; g.save(); g.translate(x, y);

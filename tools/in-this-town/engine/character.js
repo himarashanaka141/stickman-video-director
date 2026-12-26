@@ -60,7 +60,12 @@ function dress(o, skin) {
   const buttons = (n, y0, y1, x = 0, z = 0.158, mt = gold) => { for (let i = 0; i < n; i++) T.push(mesh(tr(new THREE.CylinderGeometry(0.014, 0.014, 0.012, 14), 0, 0, 0, PI / 2), mt, x, mix(y0, y1, n > 1 ? i / (n - 1) : 0), z)); };
   const open = (gap, hem = 0.53, len = 0.55, k = 1) => { // jacket body: back shell plus two front panels
     add(taper(RB(0.545, len, 0.255, 0.07, 4), k), m, 0, hem + len / 2 - 0.005, -0.04); const pw = 0.2725 - gap / 2; for (const s of [-1, 1]) { add(taper(RB(pw, len, 0.075, 0.03, 3), mix(1, k, 0.5)), m, s * (gap / 2 + pw / 2), hem + len / 2 - 0.005, 0.128 + (k - 1) * 0.06); if (a.trim) { add(RB(0.02, len - 0.02, 0.085, 0.009), trim, s * (gap / 2 + 0.008), hem + len / 2 - 0.005, 0.13 + (k - 1) * 0.06); } } };
-  switch (a.kind) {
+  if (o.toy) { // toy body: one wide block with painted-on details
+    const Tz = 0.166; add(RB(0.6, 0.56, 0.32, 0.045, 4), m, 0, 0.775, 0); add(RB(0.612, 0.05, 0.332, 0.02), trim, 0, 0.525, 0); cuff = trim;
+    if (a.kind === "hoodie") { for (const s of [-1, 1]) add(RB(0.016, 0.17, 0.014, 0.006), plastic(a.string || "#fff"), s * 0.05, 0.93, Tz); add(RB(0.44, 0.13, 0.4, 0.06, 4), m, 0, 1.03, -0.02); add(RB(0.32, 0.15, 0.03, 0.03), m, 0, 0.62, Tz); }
+    else if (["jacket", "coat", "cardigan", "waistcoat"].includes(a.kind)) { add(RB(0.19, 0.545, 0.02, 0.008), tee, 0, 0.79, 0.156); for (const s of [-1, 1]) add(RB(0.03, 0.55, 0.026, 0.01), trim, s * 0.105, 0.78, 0.158); collar(trim, 1.035, 0.07); if (a.kind === "coat") add(RB(0.63, 0.2, 0.35, 0.045, 4), m, 0, 0.47, 0); }
+    else if (a.kind === "dress") add(taper(RB(0.62, 0.32, 0.36, 0.045, 4), 1.2, 1.25), m, 0, 0.42, 0); else if (a.kind === "apron") { add(RB(0.42, 0.5, 0.03, 0.03), cloth(a.apron || "#fff3dd"), 0, 0.72, 0.16); add(RB(0.625, 0.04, 0.345, 0.015), cloth(a.apron || "#fff3dd"), 0, 0.72, 0); } else { add(RB(0.26, 0.05, 0.24, 0.02), trim, 0, 1.05, 0.02); short = a.short !== false; cuff = trim; }
+  } else switch (a.kind) {
     case "jacket": torso(tee); open(a.gap ?? 0.17); collar(m, 1.03, 0.055); add(RB(0.555, 0.05, 0.27, 0.022), trim, 0, 0.545, -0.036); for (const s of [-1, 1]) { add(RB(0.19, 0.05, 0.085, 0.022), trim, s * 0.18, 0.545, 0.128); T.push(mesh(tr(RB(0.09, 0.016, 0.02, 0.007), 0, 0, 0, 0, 0, s * -0.32), trim, s * 0.185, 0.69, 0.168)); } break;
     case "hoodie": add(RB(0.545, 0.55, 0.325, 0.09, 4), m, 0, 0.795, 0); add(RB(0.47, 0.17, 0.2, 0.08, 4), m, 0, 1.0, -0.15); add(RB(0.34, 0.15, 0.05, 0.03), m, 0, 0.66, 0.158); add(RB(0.555, 0.055, 0.335, 0.025), trim, 0, 0.55, 0); for (const s of [-1, 1]) { add(RB(0.014, 0.13, 0.014, 0.006), cloth("#fff6e6"), s * 0.06, 0.93, 0.172); add(RB(0.022, 0.03, 0.022, 0.008), gold, s * 0.06, 0.862, 0.173); } break;
     case "waistcoat": torso(tee); open(0.012, 0.56, 0.5); for (const s of [-1, 1]) T.push(mesh(tr(RB(0.075, 0.2, 0.03, 0.012), 0, 0, 0, 0, 0, s * 0.42), cloth(a.lapel || a.color2 || a.color), s * 0.075, 0.955, 0.168)); add(RB(0.15, 0.17, 0.03, 0.02), tee, 0, 0.985, 0.148); buttons(4, 0.86, 0.62, 0, 0.17); for (const s of [-1, 1]) add(RB(0.1, 0.022, 0.016, 0.008), cloth(a.lapel || a.color2 || a.color), s * 0.165, 0.69, 0.167); collar(tee, 1.045, 0.02); sleeve = tee; cuff = tee; break;
@@ -71,20 +76,20 @@ function dress(o, skin) {
     case "shirt": torso(m); add(RB(0.05, 0.5, 0.02, 0.008), m, 0, 0.785, 0.143); buttons(4, 0.95, 0.62, 0, 0.157, plastic("#fff")); collar(trim, 1.035, 0.02); break;
     default: torso(m); add(RB(0.2, 0.04, 0.16, 0.018), trim, 0, 1.045, 0.06); short = a.short !== false; cuff = trim;
   }
-  if (a.emblem) { const [k, c] = [].concat(a.emblem), p = new THREE.Mesh(new THREE.PlaneGeometry(0.15, 0.15), decal(k, c || "#f2a81d")); p.position.set(0, 0.8, a.kind === "hoodie" ? 0.166 : 0.1425); p.receiveShadow = true; T.push(p); }
+  if (a.emblem) { const [k, c] = [].concat(a.emblem), p = new THREE.Mesh(new THREE.PlaneGeometry(0.15, 0.15), decal(k, c || "#f2a81d")); p.position.set(0, 0.8, o.toy ? 0.172 : a.kind === "hoodie" ? 0.166 : 0.1425); p.receiveShadow = true; T.push(p); }
   if (o.tie) T.push(mesh(merge([RB(0.05, 0.05, 0.035, 0.012), tr(taper(RB(0.055, 0.25, 0.022, 0.01), 1.5, 1), 0, -0.14, 0.004)]), cloth(o.tie), 0, 1.0, 0.178));
   if (o.bow) T.push(mesh(merge([RB(0.04, 0.046, 0.04, 0.012), ...[-1, 1].map((s) => tr(RB(0.085, 0.075, 0.036, 0.016), s * 0.055, 0, 0, 0, 0, s * 0.18))]), cloth(o.bow), 0, 1.005, 0.182));
   return { T, sleeve, cuff, short };
 }
 
 export function makeChar(o = {}) {
-  const size = o.size || 1, headK = o.head || 1; const g = new THREE.Group(), body = new THREE.Group(), head = new THREE.Group(); g.scale.setScalar(size); g.add(body); body.add(head); head.position.set(0, 1.045, 0); head.scale.setScalar(headK);
+  const toy = !!o.toy, size = o.size || 1, headK = (o.head || 1) * (toy ? 0.8 : 1), SX = toy ? 0.428 : SHX; const g = new THREE.Group(), body = new THREE.Group(), head = new THREE.Group(); g.scale.setScalar(size); g.add(body); body.add(head); head.position.set(0, 1.045, 0); head.scale.setScalar(headK);
   const skin = new THREE.MeshStandardMaterial({ color: o.skin || "#f0b48a", roughness: 0.58 }); skin.userData.env = 0.6; const P = { g, body, head, opt: o, size };
   if (!shadowM) shadowM = new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, color: "#2a1030", map: canvasTex(128, 128, (c) => { const q = c.createRadialGradient(64, 64, 6, 64, 64, 62); q.addColorStop(0, "rgba(255,255,255,.62)"); q.addColorStop(0.55, "rgba(255,255,255,.3)"); q.addColorStop(1, "rgba(255,255,255,0)"); c.fillStyle = q; c.fillRect(0, 0, 128, 128); }, { repeat: false }) });
   P.shadow = new THREE.Mesh(new THREE.PlaneGeometry(1.05, 0.72), shadowM); P.shadow.rotation.x = -PI / 2; P.shadow.position.y = 0.006; P.shadow.renderOrder = 1; P.shadow.userData.noMask = true; g.add(P.shadow); // hide with me.shadow.visible = false when flying
   // head, ears, face, hair
-  const H = new THREE.Group(); H.position.y = HH - 0.005; head.add(H); H.add(mesh(RB(HW * 2, HH * 2, HD * 2, HR, 8), skin)); for (const s of [-1, 1]) H.add(mesh(RB(0.05, 0.11, 0.09, 0.024), skin, s * (HW + 0.012), -0.02, 0));
-  const face = new Face({ iris: o.eyes || "#4fb58c", brow: o.brow || (o.hair && o.hair.color) || "#2b1a24", girl: o.girl, old: o.old, freckles: o.freckles, eye: o.eye || 1 }); FG = FG || faceGeo();
+  const H = new THREE.Group(); H.position.y = HH - 0.005; head.add(H); H.add(mesh(RB(HW * 2, HH * 2, HD * 2, HR, 8), skin)); if (!toy) for (const s of [-1, 1]) H.add(mesh(RB(0.05, 0.11, 0.09, 0.024), skin, s * (HW + 0.012), -0.02, 0));
+  const face = new Face({ iris: o.eyes || "#4fb58c", brow: o.brow || (o.hair && o.hair.color) || "#2b1a24", girl: o.girl, old: o.old, freckles: o.freckles, eye: o.eye || 1, toy }); FG = FG || faceGeo();
   const fm = new THREE.Mesh(FG, new THREE.MeshStandardMaterial({ map: face.tex, transparent: true, roughness: 0.5, depthWrite: false })); fm.receiveShadow = true; fm.renderOrder = 2; fm.material.userData.env = 0.5; H.add(fm);
   const gloss = vcol({ roughness: 0.46, metalness: 0, env: 0.5 }); let hair = null; if (o.hair !== null) { hair = mesh(hairGeo(o.hair || {}), gloss); H.add(hair); }
   if (o.beard) H.add(mesh(beardGeo(o.beard.color || o.beard, o.beard.len, o.beard.low), gloss)); if (o.beard && o.beard.low) H.add(mesh(RB(0.615, 0.12, 0.53, 0.06, 4), plastic(new THREE.Color(o.beard.color).multiplyScalar(0.55), { roughness: 0.5 }), 0, -0.268, 0.004)); if (o.moustache) H.add(mesh(stacheGeo(typeof o.moustache === "string" ? o.moustache : (o.hair && o.hair.color) || "#2b1a24", 1), gloss));
@@ -98,17 +103,18 @@ export function makeChar(o = {}) {
   if (o.backpack) { const bm = cloth(o.backpack), b2 = cloth(o.backpack2 || "#ffd23a"); body.add(mesh(RB(0.4, 0.44, 0.18, 0.07, 4), bm, 0, 0.8, -0.25), mesh(RB(0.28, 0.19, 0.06, 0.03), b2, 0, 0.7, -0.35)); for (const s of [-1, 1]) body.add(mesh(RB(0.055, 0.4, 0.03, 0.012), bm, s * 0.17, 0.85, 0.176)); }
   // arms
   const arm = (s) => {
-    const up = new THREE.Group(), lo = new THREE.Group(), ha = new THREE.Group(), W = 0.155, m2 = D.short ? skin : D.sleeve; up.add(mesh(RB(W + 0.012, L1 + W * 0.72, W + 0.012, 0.055, 4), D.sleeve, 0, -L1 / 2, 0));
+    const up = new THREE.Group(), lo = new THREE.Group(), ha = new THREE.Group(), W = toy ? 0.238 : 0.155, m2 = D.short ? skin : D.sleeve; up.add(mesh(RB(W + 0.012, L1 + W * 0.72, W + 0.012, 0.055, 4), D.sleeve, 0, -L1 / 2, 0));
     if (D.short) { up.clear(); up.add(mesh(RB(W + 0.025, L1 * 0.62 + W * 0.5, W + 0.025, 0.055, 4), D.sleeve, 0, -L1 * 0.24, 0), mesh(RB(W - 0.012, L1 + W * 0.6, W - 0.012, 0.05, 4), skin, 0, -L1 / 2, 0)); }
     lo.add(mesh(RB(W, L2 + W * 0.42, W, 0.05, 4), m2, 0, -L2 / 2 + 0.018, 0)); if (!D.short) lo.add(mesh(RB(W + 0.02, 0.05, W + 0.02, 0.02), D.cuff, 0, -L2 + 0.028, 0));
+    if (toy) { ha.add(mesh(RB(W - 0.006, 0.15, W - 0.006, 0.045, 4), skin, 0, -0.045, 0)); body.add(up, lo, ha); return { up, lo, ha, s }; }
     const f = (x) => tr(RB(0.0335, 0.06, 0.118, 0.014, 3), x, -0.104, 0.006); ha.add(mesh(merge([tr(RB(0.14, 0.1, 0.124, 0.036, 4), 0, -0.05, 0), ...[-0.048, -0.016, 0.016, 0.048].map((x) => f(x)), tr(RB(0.036, 0.07, 0.046, 0.016, 3), -s * 0.074, -0.066, 0.036, 0, 0, -s * 0.18)]), skin)); body.add(up, lo, ha); return { up, lo, ha, s };
   };
   const A = { L: arm(1), R: arm(-1) };
   // legs
   const lm = cloth(o.pants || "#33407f", o.pantsPattern, o.pants2), sh = plastic(o.shoes || "#e0533a", { env: 0.7 }), sole = plastic("#fff6ea"), leg = (s) => {
-    const hip = new THREE.Group(), kn = new THREE.Group(), ft = new THREE.Group(); hip.position.set(s * 0.122, HIP, 0); kn.position.y = -TH; ft.position.y = -SN; hip.add(kn); kn.add(ft); const w = 0.205;
-    hip.add(mesh(RB(w, TH + 0.1, 0.225, 0.05, 4), lm, 0, -TH / 2 + 0.01, 0)); kn.add(mesh(RB(w - 0.012, SN + 0.05, 0.21, 0.045, 4), o.shorts ? skin : lm, 0, -SN / 2 + 0.01, 0)); if (o.shorts) hip.add(mesh(RB(w + 0.02, 0.05, 0.245, 0.02), lm, 0, -TH + 0.02, 0)); if (o.socks) kn.add(mesh(RB(w - 0.002, 0.12, 0.22, 0.04, 3), cloth(o.socks), 0, -SN + 0.055, 0));
-    ft.add(mesh(RB(0.212, 0.1, 0.3, 0.045, 4), sh, 0, -0.03, 0.035), mesh(RB(0.22, 0.034, 0.312, 0.014), sole, 0, -0.073, 0.035)); for (let i = 0; i < 2; i++) ft.add(mesh(RB(0.1, 0.014, 0.018, 0.006), sole, 0, 0.018 - i * 0.012, 0.1 + i * 0.04)); body.add(hip); return { hip, kn, ft };
+    const hip = new THREE.Group(), kn = new THREE.Group(), ft = new THREE.Group(); hip.position.set(s * (toy ? 0.15 : 0.122), HIP, 0); kn.position.y = -TH; ft.position.y = -SN; hip.add(kn); kn.add(ft); const w = toy ? 0.288 : 0.205, wz = toy ? 0.05 : 0;
+    hip.add(mesh(RB(w, TH + 0.1, 0.225 + wz, 0.05, 4), lm, 0, -TH / 2 + 0.01, 0)); kn.add(mesh(RB(w - 0.012, SN + 0.05, 0.21 + wz, 0.045, 4), o.shorts ? skin : lm, 0, -SN / 2 + 0.01, 0)); if (o.shorts) hip.add(mesh(RB(w + 0.02, 0.05, 0.245, 0.02), lm, 0, -TH + 0.02, 0)); if (o.socks) kn.add(mesh(RB(w - 0.002, 0.12, 0.22, 0.04, 3), cloth(o.socks), 0, -SN + 0.055, 0));
+    ft.add(mesh(RB(w + 0.007, 0.1, 0.3, 0.045, 4), sh, 0, -0.03, 0.035 - wz * 0.3), mesh(RB(w + 0.012, 0.034, 0.312, 0.014), sole, 0, -0.073, 0.035 - wz * 0.3)); for (let i = 0; i < 2; i++) ft.add(mesh(RB(0.1, 0.014, 0.018, 0.006), sole, 0, 0.018 - i * 0.012, 0.1 + i * 0.04)); body.add(hip); return { hip, kn, ft };
   };
   const G = { L: leg(1), R: leg(-1) };
 
@@ -122,7 +128,7 @@ export function makeChar(o = {}) {
   P.local = (w) => { g.updateMatrixWorld(true); return body.worldToLocal(w.clone()); };
   P.wp = (part = "head", off = V()) => { g.updateMatrixWorld(true); const n = { head: H, L: A.L.ha, R: A.R.ha, body }[part]; return n.localToWorld((part === "L" || part === "R" ? V(0, -0.075, 0.02) : V()).add(off)); };
   const place = (o3, a, b, len) => { const d = b.clone().sub(a).normalize(); o3.position.copy(a); o3.quaternion.setFromUnitVectors(V(0, -1, 0), d); };
-  const keepOut = (q, s) => { // hands stay outside the chest and the head
+  const keepOut = (q, s) => { if (toy) { if (q.y < 1.1 && Math.abs(q.x) < 0.43 && q.z < 0.31) { if (q.z < 0.14) q.x = s * 0.43; else q.z = 0.31; } if (Math.abs(q.x) > 0.36 && Math.abs(q.x) < 0.46 && q.y < 0.8) q.x = s * 0.46; return q; } // hands stay outside the chest and the head
     if (q.y < 1.02 && q.y > 0.3 && Math.abs(q.x) < 0.345 && q.z < 0.255 && q.z > -0.2) { if (Math.abs(q.x) > 0.29 && q.z < 0.12) q.x = s * 0.345; else q.z = 0.255; }
     if (q.y >= 1.0 && q.y < 1.62 && Math.abs(q.x) < HW * headK + 0.1 && q.z < HD * headK + 0.1 && q.z > -HD - 0.1) { if (HW * headK + 0.1 - Math.abs(q.x) < HD * headK + 0.1 - q.z) q.x = s * (HW * headK + 0.1); else q.z = HD * headK + 0.1; } return q; };
   P.tick = (t) => {
@@ -132,7 +138,7 @@ export function makeChar(o = {}) {
     if (s.legs) [wl, kl, wr, kr] = s.legs; G.L.hip.rotation.x = -wl; G.R.hip.rotation.x = -wr; G.L.kn.rotation.x = kl; G.R.kn.rotation.x = kr; G.L.ft.rotation.x = s.walk ? cl(wl * 0.4 - kl * 0.2, -0.4, 0.4) : 0; G.R.ft.rotation.x = s.walk ? cl(wr * 0.4 - kr * 0.2, -0.4, 0.4) : 0;
     body.position.set(0, bob + br, 0); body.rotation.set(s.lean[0], s.lean[1] + tw, s.lean[2]); head.rotation.set(-s.head[1] + Math.sin(t * 0.9 + id) * 0.008, s.head[0] - tw * 0.7, s.head[2] + Math.sin(t * 0.7 + id * 2) * 0.008); head.position.y = 1.045 + br * 0.6;
     for (const k of ["L", "R"]) {
-      const a = A[k], S = V(a.s * SHX, SHY + br, 0); let T = k === "L" ? l : r; if (!s.free) T = keepOut(T.clone(), a.s); const d = T.clone().sub(S), D0 = Math.min(d.length(), (L1 + L2) * 0.995); d.normalize(); const Tq = S.clone().addScaledVector(d, D0), x = (D0 * D0 + L1 * L1 - L2 * L2) / (2 * D0), hh = Math.sqrt(Math.max(0, L1 * L1 - x * x));
+      const a = A[k], S = V(a.s * SX, SHY + br, 0); let T = k === "L" ? l : r; if (!s.free) T = keepOut(T.clone(), a.s); const d = T.clone().sub(S), D0 = Math.min(d.length(), (L1 + L2) * 0.995); d.normalize(); const Tq = S.clone().addScaledVector(d, D0), x = (D0 * D0 + L1 * L1 - L2 * L2) / (2 * D0), hh = Math.sqrt(Math.max(0, L1 * L1 - x * x));
       const pole = (s[k + "el"] || V(a.s * 0.8, -0.5, -0.45)).clone(); pole.addScaledVector(d, -pole.dot(d)); if (pole.lengthSq() < 1e-5) pole.set(a.s, 0, 0); pole.normalize(); const E = S.clone().addScaledVector(d, x).addScaledVector(pole, hh);
       place(a.up, S, E); place(a.lo, E, Tq); a.ha.position.copy(Tq); a.ha.quaternion.copy(a.lo.quaternion); if (s[k + "h"]) a.ha.rotateY(s[k + "h"]);
     }

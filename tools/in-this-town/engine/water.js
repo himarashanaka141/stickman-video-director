@@ -46,7 +46,7 @@ export function makeWater({ prop, stage }) {
     },
     // lid 0..1.2 = open, angry -1..1 = lid tilt, smile -1..1, squint 0..1 = happy lower lid, look = [x, y]
     head(t, p, yaw = 0, pitch = 0, { size = 0.6, lid = 1, angry = 0, smile = -0.3, squint = 0, look = [0, 0], tilt = 0 } = {}) {
-      H.visible = true; H.position.copy(p); H.rotation.set(pitch, yaw, tilt, "YXZ"); const br = 1 + 0.02 * Math.sin(t * 3); H.scale.set(size * (2 - br), size * br, size); mane.rotation.x = 0.05 * Math.sin(t * 3.1); mane.scale.set(1, 1 + 0.035 * Math.sin(t * 5.3), 1); const q = (t % 3.7), bl = q < 0.18 ? Math.sin((q / 0.18) * PI) : 0, ld = lid * (1 - 0.95 * bl);
+      H.visible = true; H.position.copy(p); H.rotation.set(pitch, yaw, tilt, "YXZ"); const br = 1 + 0.02 * Math.sin(t * 3); H.scale.set(size * (2 - br), size * br, size); mane.rotation.x = 0.05 * Math.sin(t * 3.1); mane.scale.set(1, 1 + 0.035 * Math.sin(t * 5.3), 1); const q = ((t + 2) % 3.7), bl = q < 0.18 ? Math.sin((q / 0.18) * PI) : 0, ld = lid * (1 - 0.95 * bl);
       for (const e of eyes) { const lx = cl(look[0], -1, 1) * 0.42, ly = cl(look[1], -1, 1) * 0.36, fz = (x, y, r) => Math.sqrt(Math.max(0.05, 1 - x * x - y * y)) * r; e.ir.position.set(lx, ly, fz(lx, ly, 0.84)); e.ir.scale.set(0.56, 0.56, 0.3); e.pu.position.set(lx, ly, fz(lx, ly, 0.98)); e.pu.scale.set(0.36, 0.4, 0.26); e.hl.position.set(lx + 0.2, ly + 0.26, fz(lx, ly, 1.2)); e.hl.scale.set(0.14, 0.13, 0.08); e.up.rotation.x = mix(1.35, -1.05, cl(ld / 1.2)); e.upG.rotation.z = e.s * angry * 0.42; e.lo.rotation.x = PI - mix(-1.05, 0.5, squint); }
       const ms = Math.abs(smile) < 0.12 ? 0.12 : smile; mouth.scale.set(1, ms, 1); mouth.visible = true; return X;
     },
