@@ -1,0 +1,7 @@
+{
+  "name": "in-this-town-3d",
+  "private": true,
+  "type": "module",
+  "description": "3D Three.js story-video toolkit for the 'In this town...' Shorts",
+  "dependencies": { "three": "0.160.1", "gsap": "^3.12.5", "@fontsource-variable/nunito": "^5.0.0" }
+}
