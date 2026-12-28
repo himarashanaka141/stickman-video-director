@@ -95,3 +95,11 @@ shot("hook", 0, 2.2, { set: "town", mood: "day", focus: me, pull: 1.2,
 - A new shot about every second, never longer than two. Each shot shows the word being said.
 - The ending hides in the first line, so people watch again.
 - One caption word at a time: give the entries in caps.json `"one": 1`.
+
+## Story rules
+
+1. **The first line is impossible, said like it's normal.** One short rule that starts "In this town…". The viewer has to know what happens next.
+2. **A new shot about every second.** Aim for 1.0 to 1.3 seconds on average, and never hold a shot past 2 seconds without a new action, angle or label. Quiet emotional shots are the only exception.
+3. **The ending is hidden in the first line.** The last scene must give a word from the first line a second meaning, so people watch again. Write the ending first, then the first line.
+
+Check before recording: read only the first line and the last scene. If the ending is a surprise but the clue was there all along, it is ready.
