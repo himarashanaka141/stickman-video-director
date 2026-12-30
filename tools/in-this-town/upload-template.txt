@@ -21,5 +21,6 @@ NOTES
 Best time to post:
 Licences to check before earning money: the music track, and the ElevenLabs plan used for the voice
 Changes made to the voice:
+Thumbnail: file name, 1080x1920. YouTube Studio: open the Short, tap Edit, then Edit thumbnail, then Upload.
 Length, size, loudness:
 Characters, lighting, cameras, motion graphics:

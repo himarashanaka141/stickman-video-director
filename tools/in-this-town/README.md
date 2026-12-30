@@ -96,6 +96,13 @@ shot("hook", 0, 2.2, { set: "town", mood: "day", focus: me, pull: 1.2,
 - The ending hides in the first line, so people watch again.
 - One caption word at a time: give the entries in caps.json `"one": 1`.
 
+## Thumbnail (one for every video)
+
+- Add an `extra: true` shot called `thumb` to the story, with its words in the story's `mg` function, and draw it at full size with the command in "Shots". Save it as `out/<story>_thumbnail.jpg` (1080x1920, under 2 MB).
+- One big face with a clear feeling, one strange thing, and two to four huge words at the top. Keep faces and words out of the bottom fifth, where the app puts the title.
+- Nothing may cross a face or an eye. Look at it at 330 pixels wide: it must still read at a glance.
+- Do not give away the ending. For a series, use the same layout and a PART pill.
+
 ## Story rules
 
 1. **The first line is impossible, said like it's normal.** One short rule that starts "In this town…". The viewer has to know what happens next.
