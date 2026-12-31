@@ -94,7 +94,7 @@ shot("hook", 0, 2.2, { set: "town", mood: "day", focus: me, pull: 1.2,
 - The first line is impossible, but said as if it were normal. The first frame already shows it.
 - A new shot about every second, never longer than two. Each shot shows the word being said.
 - The ending hides in the first line, so people watch again.
-- One caption word at a time: give the entries in caps.json `"one": 1`.
+- One caption word at a time: give the entries in caps.json `"one": 1`. Add `"y": 893` to move a word up when it would cover a face.
 
 ## Thumbnail (one for every video)
 
