@@ -6,6 +6,7 @@ import * as THREE from "three";
 import { V, C, PI, cl, mix, hsh, noise1, LAYER_COLOR } from "./core.js";
 import { RB, tr, paint, merge, taper, cloth, plastic, metal, vcol, mesh, group, lock, canvasTex } from "./geo.js";
 import { Face, mood, mixMood } from "./face.js";
+import * as anime from "./anime.js";
 
 const HW = 0.31, HH = 0.262, HD = 0.255, HR = 0.105, SHY = 0.945, SHX = 0.318, L1 = 0.215, L2 = 0.205, HIP = 0.545, TH = 0.24, SN = 0.215;
 export const PEOPLE = [];
@@ -17,7 +18,7 @@ function faceGeo() { // a patch that hugs the rounded front of the head
   for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i) - 0.0, dx = Math.max(0, Math.abs(x) - (HW - HR)), dy = Math.max(0, Math.abs(y) - (HH - HR)); p.setXYZ(i, x * 1.004, y * 1.004, HD - HR + Math.sqrt(Math.max(0.0004, HR * HR - dx * dx - dy * dy)) + 0.0035); }
   g.computeVertexNormals(); return g;
 }
-let FG = null, shadowM = null;
+let FG = null, AG = null, shadowM = null;
 
 // ---------- hair
 const Z = V(0, 0.02, -0.03);
@@ -83,22 +84,22 @@ function dress(o, skin) {
 }
 
 export function makeChar(o = {}) {
-  const toy = !!o.toy, size = o.size || 1, headK = (o.head || 1) * (toy ? 0.8 : 1), SX = toy ? 0.428 : SHX; const g = new THREE.Group(), body = new THREE.Group(), head = new THREE.Group(); g.scale.setScalar(size); g.add(body); body.add(head); head.position.set(0, 1.045, 0); head.scale.setScalar(headK);
+  const an = !!o.anime, toy = !!o.toy || an, size = o.size || 1, headK = (o.head || 1) * (toy ? 0.8 : 1), SX = toy ? 0.428 : SHX; const g = new THREE.Group(), body = new THREE.Group(), head = new THREE.Group(); g.scale.setScalar(size); g.add(body); body.add(head); head.position.set(0, 1.045, 0); head.scale.setScalar(headK);
   const skin = new THREE.MeshStandardMaterial({ color: o.skin || "#f0b48a", roughness: 0.58 }); skin.userData.env = 0.6; const P = { g, body, head, opt: o, size };
   if (!shadowM) shadowM = new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, color: "#2a1030", map: canvasTex(128, 128, (c) => { const q = c.createRadialGradient(64, 64, 6, 64, 64, 62); q.addColorStop(0, "rgba(255,255,255,.62)"); q.addColorStop(0.55, "rgba(255,255,255,.3)"); q.addColorStop(1, "rgba(255,255,255,0)"); c.fillStyle = q; c.fillRect(0, 0, 128, 128); }, { repeat: false }) });
   P.shadow = new THREE.Mesh(new THREE.PlaneGeometry(1.05, 0.72), shadowM); P.shadow.rotation.x = -PI / 2; P.shadow.position.y = 0.006; P.shadow.renderOrder = 1; P.shadow.userData.noMask = true; g.add(P.shadow); // hide with me.shadow.visible = false when flying
   // head, ears, face, hair
-  const H = new THREE.Group(); H.position.y = HH - 0.005; head.add(H); H.add(mesh(RB(HW * 2, HH * 2, HD * 2, HR, 8), skin)); if (!toy) for (const s of [-1, 1]) H.add(mesh(RB(0.05, 0.11, 0.09, 0.024), skin, s * (HW + 0.012), -0.02, 0));
-  const face = new Face({ iris: o.eyes || "#4fb58c", brow: o.brow || (o.hair && o.hair.color) || "#2b1a24", girl: o.girl, old: o.old, freckles: o.freckles, eye: o.eye || 1, toy }); FG = FG || faceGeo();
-  const fm = new THREE.Mesh(FG, new THREE.MeshStandardMaterial({ map: face.tex, transparent: true, roughness: 0.5, depthWrite: false })); fm.receiveShadow = true; fm.renderOrder = 2; fm.material.userData.env = 0.5; H.add(fm);
-  const gloss = vcol({ roughness: 0.46, metalness: 0, env: 0.5 }); let hair = null; if (o.hair !== null) { hair = mesh(hairGeo(o.hair || {}), gloss); H.add(hair); }
+  const H = new THREE.Group(); H.position.y = HH - 0.005; head.add(H); H.add(mesh(an ? anime.headGeo() : RB(HW * 2, HH * 2, HD * 2, HR, 8), skin)); if (!toy) for (const s of [-1, 1]) H.add(mesh(RB(0.05, 0.11, 0.09, 0.024), skin, s * (HW + 0.012), -0.02, 0));
+  if (an) AG = AG || anime.faceGeo(); const face = new (an ? anime.AnimeFace : Face)({ iris: o.eyes || "#4fb58c", brow: o.brow || (o.hair && o.hair.color) || "#2b1a24", girl: o.girl, old: o.old, freckles: o.freckles, eye: o.eye || 1, toy }); FG = FG || faceGeo();
+  const fm = new THREE.Mesh(an ? AG : FG, new THREE.MeshStandardMaterial({ map: face.tex, transparent: true, roughness: 0.5, depthWrite: false })); fm.receiveShadow = true; fm.renderOrder = 2; fm.material.userData.env = 0.5; H.add(fm);
+  const gloss = vcol({ roughness: 0.46, metalness: 0, env: 0.5 }); let hair = null; if (o.hair !== null) { hair = an ? mesh(anime.hairGeo(o.hair || {}), anime.hairMat()) : mesh(hairGeo(o.hair || {}), gloss); H.add(hair); }
   if (o.beard) H.add(mesh(beardGeo(o.beard.color || o.beard, o.beard.len, o.beard.low), gloss)); if (o.beard && o.beard.low) H.add(mesh(RB(0.615, 0.12, 0.53, 0.06, 4), plastic(new THREE.Color(o.beard.color).multiplyScalar(0.55), { roughness: 0.5 }), 0, -0.268, 0.004)); if (o.moustache) H.add(mesh(stacheGeo(typeof o.moustache === "string" ? o.moustache : (o.hair && o.hair.color) || "#2b1a24", 1), gloss));
   if (o.glasses) { const gm = plastic(o.glasses === true ? "#3a2a2a" : o.glasses, { roughness: 0.25 }), ring = (s) => tr(new THREE.TorusGeometry(0.083, 0.0095, 8, 28), s * 0.128, 0, 0.283); H.add(mesh(merge([ring(1), ring(-1), tr(RB(0.05, 0.014, 0.014, 0.006), 0, 0.01, 0.287), ...[-1, 1].map((s) => tr(RB(0.014, 0.014, 0.28, 0.006), s * 0.315, 0.01, 0.14)), ...[-1, 1].map((s) => tr(RB(0.11, 0.014, 0.014, 0.006), s * 0.262, 0.01, 0.279))]), gm)); }
   if (o.crown) { const n = 5, G = [taper(tr(new THREE.CylinderGeometry(0.2, 0.2, 0.09, 30, 1, true)), 0.94)]; for (let i = 0; i < n * 2; i++) { const a = (i / (n * 2)) * 2 * PI; G.push(tr(new THREE.ConeGeometry(0.066, 0.13, 4), Math.sin(a) * 0.196, 0.1, Math.cos(a) * 0.196, 0, a + PI / 4)); } const cm = metal(o.crown === true ? "#ffc93a" : o.crown); cm.side = THREE.DoubleSide; P.crown = mesh(merge(G), cm, 0, 0.385, -0.02); H.add(P.crown); }
   if (o.beanie) { const b = group(mesh(RB(0.68, 0.25, 0.59, 0.12, 5), cloth(o.beanie), 0, 0.27, -0.01), mesh(RB(0.7, 0.085, 0.61, 0.04, 4), cloth(o.beanie2 || o.beanie), 0, 0.165, -0.01), mesh(new THREE.IcosahedronGeometry(0.075, 2), cloth(o.pom || "#fff"), 0, 0.44, -0.01)); H.add(b); }
   if (o.hat) { const hm = cloth(o.hat); H.add(group(mesh(new THREE.CylinderGeometry(0.44, 0.44, 0.028, 40), hm, 0, 0.245, 0), mesh(taper(new THREE.CylinderGeometry(0.27, 0.27, 0.22, 32), 1.12), hm, 0, 0.36, 0), mesh(taper(new THREE.CylinderGeometry(0.295, 0.295, 0.055, 32), 1.02), cloth(o.hatBand || "#fff"), 0, 0.285, 0))); }
   // torso and clothes
-  const D = dress(o, skin); D.T.forEach((m) => body.add(m)); body.add(mesh(RB(0.2, 0.1, 0.18, 0.04), skin, 0, 1.03, 0));
+  const D = an ? anime.dress(o) : dress(o, skin); D.T.forEach((m) => body.add(m)); body.add(mesh(RB(0.2, 0.1, 0.18, 0.04), skin, 0, 1.03, 0));
   let tail = null; if (o.scarf) { const [c1, c2] = [].concat(o.scarf), sm = cloth(c1), st = c2 ? cloth(c1, "stripes", c2, 0.11) : sm; body.add(mesh(RB(0.47, 0.105, 0.37, 0.05, 5), sm, 0, 1.03, 0.01), mesh(RB(0.13, 0.12, 0.085, 0.036, 4), sm, -0.12, 0.985, 0.2)); tail = new THREE.Group(); tail.position.set(-0.13, 0.965, 0.21); tail.add(mesh(RB(0.12, 0.31, 0.034, 0.014), st, 0, -0.155, 0)); for (let i = 0; i < 5; i++) tail.add(mesh(RB(0.015, 0.05, 0.015, 0.006), sm, -0.046 + i * 0.023, -0.325, 0)); body.add(tail); }
   if (o.backpack) { const bm = cloth(o.backpack), b2 = cloth(o.backpack2 || "#ffd23a"); body.add(mesh(RB(0.4, 0.44, 0.18, 0.07, 4), bm, 0, 0.8, -0.25), mesh(RB(0.28, 0.19, 0.06, 0.03), b2, 0, 0.7, -0.35)); for (const s of [-1, 1]) body.add(mesh(RB(0.055, 0.4, 0.03, 0.012), bm, s * 0.17, 0.85, 0.176)); }
   // arms

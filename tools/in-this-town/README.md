@@ -96,6 +96,13 @@ shot("hook", 0, 2.2, { set: "town", mood: "day", focus: me, pull: 1.2,
 - The ending hides in the first line, so people watch again.
 - One caption word at a time: give the entries in caps.json `"one": 1`. Add `"y": 893` to move a word up when it would cover a face.
 
+### Night anime style (emotional, lamp-lit stories)
+- `makeChar({ anime: true, girl: true, skin, eyes, hair: { style: "split" | "wolf" | "long" | "neat", color, tip }, top: { kind: "bomber" | "sweater" | "pyjama", color, ... } })` gives a block body with a soft round head, strand hair, anime eyes and stitched clothes. All the normal faces and poses work.
+- Sets come from `k.anime`: `bedroom({ wall, panel, floor })`, `bookShelf()`, `lamp()`, `rug()`, `fairyLights()`, `polaroid(seed)`, `painting(w, h, seed)`, `woodFloor()`, `plaster(colour)`, `wood(colour)`.
+- Light: one warm lamp (`stage.glows[0]`) against dark blue. Add your own moods with `k.MOODS.name = {...}`, and lower `stage.fx.sat` to about 0.84.
+- Captions: give a word `col` in `caps.json` to colour it for the person who is speaking.
+- `python3 audio/night_music.py stories/<story>/music.mp3` makes a slow, original piano piece.
+
 ## Thumbnail (one for every video)
 
 - Add an `extra: true` shot called `thumb` to the story, with its words in the story's `mg` function, and draw it at full size with the command in "Shots". Save it as `out/<story>_thumbnail.jpg` (1080x1920, under 2 MB).
